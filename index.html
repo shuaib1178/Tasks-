@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MochiList - Cute & Sleek Task Planner</title>
+  <meta name="description" content="Manage your daily tasks with MochiList, a cute yet premium task planner featuring boards, lists, calendar views, and interactive audio feedback.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="light-mode">
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="logo-area">
+        <!-- Cute SVG Mascot (Mochi) -->
+        <div class="mascot-wrapper" id="mascot-wrapper" title="I respond to your productivity!">
+          <svg class="mochi-mascot" viewBox="0 0 100 100" width="80" height="80">
+            <!-- Shadow -->
+            <ellipse cx="50" cy="85" rx="35" ry="8" fill="var(--color-shadow)" />
+            <!-- Body -->
+            <path d="M 15,65 Q 12,30 50,30 Q 88,30 85,65 Q 85,82 50,82 Q 15,82 15,65 Z" fill="var(--mascot-body)" stroke="var(--color-foreground)" stroke-width="4.5" stroke-linejoin="round" />
+            <!-- Blush -->
+            <ellipse id="mascot-blush-left" cx="28" cy="62" rx="6" ry="4" fill="var(--pastel-pink)" opacity="0.8" />
+            <ellipse id="mascot-blush-right" cx="72" cy="62" rx="6" ry="4" fill="var(--pastel-pink)" opacity="0.8" />
+            <!-- Eyes (Will be manipulated by JS) -->
+            <g id="mascot-eyes">
+              <!-- Default Open Eyes -->
+              <circle class="eye open" cx="37" cy="54" r="5" fill="var(--color-foreground)" />
+              <circle class="eye open" cx="63" cy="54" r="5" fill="var(--color-foreground)" />
+              <!-- Blink / Sleep Eyes (hidden by default) -->
+              <path class="eye closed hidden" d="M 32,54 Q 37,58 42,54" fill="none" stroke="var(--color-foreground)" stroke-width="4" stroke-linecap="round" />
+              <path class="eye closed hidden" d="M 58,54 Q 63,58 68,54" fill="none" stroke="var(--color-foreground)" stroke-width="4" stroke-linecap="round" />
+              <!-- Happy / Curled Eyes -->
+              <path class="eye happy hidden" d="M 32,56 Q 37,50 42,56" fill="none" stroke="var(--color-foreground)" stroke-width="4" stroke-linecap="round" />
+              <path class="eye happy hidden" d="M 58,56 Q 63,50 68,56" fill="none" stroke="var(--color-foreground)" stroke-width="4" stroke-linecap="round" />
+            </g>
+            <!-- Mouth -->
+            <path id="mascot-mouth" d="M 46,62 Q 50,65 54,62" fill="none" stroke="var(--color-foreground)" stroke-width="4" stroke-linecap="round" />
+            <!-- Interactive Cute Hands -->
+            <path d="M 22,74 Q 26,71 30,75" fill="none" stroke="var(--color-foreground)" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M 78,74 Q 74,71 70,75" fill="none" stroke="var(--color-foreground)" stroke-width="4.5" stroke-linecap="round" />
+          </svg>
+          <div class="speech-bubble" id="speech-bubble">
+            <p id="bubble-text">Hi, ready to plan? ✨</p>
+          </div>
+        </div>
+        <h1 class="logo-title">MochiList</h1>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="nav-links">
+        <button class="nav-btn active" data-view="dashboard" id="nav-dashboard">
+          <span class="icon">📊</span> Dashboard
+        </button>
+        <button class="nav-btn" data-view="board" id="nav-board">
+          <span class="icon">📋</span> Kanban Board
+        </button>
+        <button class="nav-btn" data-view="list" id="nav-list">
+          <span class="icon">📝</span> Task List
+        </button>
+        <button class="nav-btn" data-view="calendar" id="nav-calendar">
+          <span class="icon">📅</span> Calendar
+        </button>
+      </nav>
+
+      <!-- User Lists / Categories -->
+      <div class="sidebar-section">
+        <div class="section-header">
+          <h3>My Lists</h3>
+          <button class="add-list-btn" id="btn-add-list" title="Create New List">+</button>
+        </div>
+        <ul class="custom-lists" id="custom-lists-container">
+          <!-- Rendered dynamically -->
+        </ul>
+      </div>
+
+      <!-- Bottom Settings Control -->
+      <div class="sidebar-footer">
+        <button class="footer-control-btn" id="toggle-sound" title="Toggle Sound FX">
+          <span class="icon" id="sound-icon">🔊</span>
+          <span class="btn-text">Sound On</span>
+        </button>
+        <button class="footer-control-btn" id="toggle-theme" title="Switch Theme Mode">
+          <span class="icon" id="theme-icon">🌙</span>
+          <span class="btn-text">Dark Mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Window Area -->
+    <main class="main-content">
+      <!-- Header Area -->
+      <header class="main-header">
+        <div class="header-intro">
+          <div class="date-today" id="current-date">Today is ...</div>
+          <h2 class="welcome-heading">Welcome back, <span id="user-name">Planner</span>! 🌸</h2>
+        </div>
+        
+        <div class="header-actions">
+          <!-- Search input -->
+          <div class="search-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search-input" placeholder="Search tasks..." autocomplete="off">
+            <button id="clear-search" class="clear-search hidden">✕</button>
+          </div>
+          
+          <!-- Filters dropdown triggers -->
+          <div class="filter-controls">
+            <select id="priority-filter" class="filter-select">
+              <option value="all">All Priorities</option>
+              <option value="high">🔴 High</option>
+              <option value="medium">🟡 Medium</option>
+              <option value="low">🟢 Low</option>
+            </select>
+          </div>
+
+          <button class="btn btn-primary" id="btn-new-task">
+            <span class="icon">✨</span> Add Task
+          </button>
+        </div>
+      </header>
+
+      <!-- View Containers -->
+      <div class="view-viewport">
+        
+        <!-- 1. DASHBOARD VIEW -->
+        <section class="view-pane active" id="view-dashboard">
+          <div class="dashboard-grid">
+            <!-- Streak Card -->
+            <div class="dash-card streak-card">
+              <div class="card-icon">🔥</div>
+              <div class="card-info">
+                <h3>Daily Streak</h3>
+                <p class="stat-value" id="streak-count">0 days</p>
+                <p class="stat-desc">Complete tasks daily to keep the fire going!</p>
+              </div>
+            </div>
+            
+            <!-- Quick Stats -->
+            <div class="dash-card stats-overview">
+              <div class="stat-tile">
+                <span class="tile-number" id="stats-total">0</span>
+                <span class="tile-label">Total Tasks</span>
+              </div>
+              <div class="stat-tile">
+                <span class="tile-number" id="stats-completed">0</span>
+                <span class="tile-label">Completed</span>
+              </div>
+              <div class="stat-tile">
+                <span class="tile-number" id="stats-pending">0</span>
+                <span class="tile-label">Pending</span>
+              </div>
+              <div class="stat-tile">
+                <span class="tile-number" id="stats-percentage">0%</span>
+                <span class="tile-label">Completion</span>
+              </div>
+            </div>
+
+            <!-- Weekly Progress SVG Chart -->
+            <div class="dash-card chart-card">
+              <h3>Weekly Progress</h3>
+              <div class="chart-container" id="weekly-chart-container">
+                <!-- SVG Chart injected by JavaScript -->
+              </div>
+            </div>
+
+            <!-- Mascot Mood Tracker / Motivation -->
+            <div class="dash-card advice-card">
+              <h3>Mochi's Motivation Board 💬</h3>
+              <div class="advice-content">
+                <div class="mascot-mini">
+                  <!-- Cute CSS/SVG face -->
+                  <div class="mini-mochi"></div>
+                </div>
+                <p id="motivational-quote">"Big journeys start with tiny steps! You got this!"</p>
+              </div>
+            </div>
+            
+            <!-- Urgent Tasks Mini List -->
+            <div class="dash-card urgent-list-card">
+              <h3>Priority Focus (Next 48 Hours)</h3>
+              <ul class="urgent-list" id="urgent-tasks-container">
+                <!-- Dynamically rendered urgent items -->
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. KANBAN BOARD VIEW -->
+        <section class="view-pane" id="view-board">
+          <div class="kanban-board">
+            <!-- Todo Column -->
+            <div class="kanban-column" id="col-todo" data-status="todo">
+              <div class="column-header">
+                <h3>💡 To Do</h3>
+                <span class="task-count-badge" id="count-todo">0</span>
+              </div>
+              <div class="kanban-cards-container" id="cards-todo">
+                <!-- Drag and drop cards -->
+              </div>
+            </div>
+            
+            <!-- In Progress Column -->
+            <div class="kanban-column" id="col-inprogress" data-status="in-progress">
+              <div class="column-header">
+                <h3>⚡ In Progress</h3>
+                <span class="task-count-badge" id="count-inprogress">0</span>
+              </div>
+              <div class="kanban-cards-container" id="cards-inprogress">
+                <!-- Drag and drop cards -->
+              </div>
+            </div>
+
+            <!-- Completed Column -->
+            <div class="kanban-column" id="col-completed" data-status="completed">
+              <div class="column-header">
+                <h3>🎉 Completed</h3>
+                <span class="task-count-badge" id="count-completed">0</span>
+              </div>
+              <div class="kanban-cards-container" id="cards-completed">
+                <!-- Drag and drop cards -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. LIST VIEW -->
+        <section class="view-pane" id="view-list">
+          <div class="list-view-container" id="list-view-accordion">
+            <!-- Grouped by Lists, dynamically populated -->
+          </div>
+        </section>
+
+        <!-- 4. CALENDAR VIEW -->
+        <section class="view-pane" id="view-calendar">
+          <div class="calendar-wrapper">
+            <div class="calendar-header">
+              <button class="btn btn-secondary-icon" id="cal-prev-month">◀</button>
+              <h3 id="calendar-month-year">June 2026</h3>
+              <button class="btn btn-secondary-icon" id="cal-next-month">▶</button>
+            </div>
+            <div class="calendar-grid-header">
+              <div>Sun</div>
+              <div>Mon</div>
+              <div>Tue</div>
+              <div>Wed</div>
+              <div>Thu</div>
+              <div>Fri</div>
+              <div>Sat</div>
+            </div>
+            <div class="calendar-days-grid" id="calendar-days-container">
+              <!-- Dynamically populated dates -->
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- TASK EDIT/CREATE MODAL -->
+  <div class="modal-overlay" id="task-modal">
+    <div class="modal-box task-modal-box">
+      <div class="modal-header">
+        <h3 id="task-modal-title">Create Task</h3>
+        <button class="close-modal-btn" id="close-task-modal">✕</button>
+      </div>
+      <form id="task-form" class="modal-form">
+        <input type="hidden" id="task-edit-id" value="">
+        
+        <!-- Task Title -->
+        <div class="form-group">
+          <label for="task-title">Task Name</label>
+          <input type="text" id="task-title" required placeholder="What needs to be done? 🐾" autocomplete="off">
+        </div>
+
+        <!-- Task Description -->
+        <div class="form-group">
+          <label for="task-desc">Description</label>
+          <textarea id="task-desc" rows="3" placeholder="Add some cute details..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <!-- Due Date -->
+          <div class="form-group half-width">
+            <label for="task-date">Due Date</label>
+            <input type="date" id="task-date" required>
+          </div>
+          <!-- Priority -->
+          <div class="form-group half-width">
+            <label for="task-priority">Priority</label>
+            <select id="task-priority">
+              <option value="low">🟢 Low</option>
+              <option value="medium" selected>🟡 Medium</option>
+              <option value="high">🔴 High</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <!-- Custom List Category Selector -->
+          <div class="form-group half-width">
+            <label for="task-list-select">List Category</label>
+            <select id="task-list-select">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+          <!-- Tag Labels -->
+          <div class="form-group half-width">
+            <label for="task-tags">Tags (comma separated)</label>
+            <input type="text" id="task-tags" placeholder="Chore, Work, Creative" autocomplete="off">
+          </div>
+        </div>
+
+        <!-- Subtasks Checklist -->
+        <div class="form-group">
+          <label>Subtasks</label>
+          <div class="subtask-builder">
+            <div class="subtask-input-wrapper">
+              <input type="text" id="new-subtask-input" placeholder="Add checklist item..." autocomplete="off">
+              <button type="button" class="btn btn-secondary" id="btn-add-subtask">Add</button>
+            </div>
+            <ul class="subtask-build-list" id="subtask-list-container">
+              <!-- Subtasks showing here during creation with delete buttons -->
+            </ul>
+          </div>
+        </div>
+
+        <!-- Modal Footer Actions -->
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-task">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-task">Save Task 🌸</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- LIST CREATE MODAL -->
+  <div class="modal-overlay" id="list-modal">
+    <div class="modal-box list-modal-box">
+      <div class="modal-header">
+        <h3>Create New List</h3>
+        <button class="close-modal-btn" id="close-list-modal">✕</button>
+      </div>
+      <form id="list-form" class="modal-form">
+        <!-- List Name -->
+        <div class="form-group">
+          <label for="list-name">List Title</label>
+          <input type="text" id="list-name" required placeholder="e.g. Shopping, Fitness 🌟" autocomplete="off">
+        </div>
+
+        <!-- Emoji Selector -->
+        <div class="form-group">
+          <label>Pick an Emoji</label>
+          <div class="emoji-selector-grid">
+            <button type="button" class="emoji-opt active" data-emoji="🌸">🌸</button>
+            <button type="button" class="emoji-opt" data-emoji="⭐️">⭐️</button>
+            <button type="button" class="emoji-opt" data-emoji="🐾">🐾</button>
+            <button type="button" class="emoji-opt" data-emoji="📚">📚</button>
+            <button type="button" class="emoji-opt" data-emoji="🍎">🍎</button>
+            <button type="button" class="emoji-opt" data-emoji="💡">💡</button>
+            <button type="button" class="emoji-opt" data-emoji="💼">💼</button>
+            <button type="button" class="emoji-opt" data-emoji="🎨">🎨</button>
+            <button type="button" class="emoji-opt" data-emoji="🎮">🎮</button>
+            <button type="button" class="emoji-opt" data-emoji="💖">💖</button>
+          </div>
+        </div>
+
+        <!-- Accent Color Selector -->
+        <div class="form-group">
+          <label>Select Accent Color</label>
+          <div class="color-selector-grid">
+            <button type="button" class="color-opt active" data-color="var(--pastel-pink)" style="background-color: var(--pastel-pink);"></button>
+            <button type="button" class="color-opt" data-color="var(--pastel-blue)" style="background-color: var(--pastel-blue);"></button>
+            <button type="button" class="color-opt" data-color="var(--pastel-green)" style="background-color: var(--pastel-green);"></button>
+            <button type="button" class="color-opt" data-color="var(--pastel-purple)" style="background-color: var(--pastel-purple);"></button>
+            <button type="button" class="color-opt" data-color="var(--pastel-orange)" style="background-color: var(--pastel-orange);"></button>
+          </div>
+        </div>
+
+        <!-- Modal Footer Actions -->
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-list">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create List 🧸</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas class="confetti-canvas" id="confetti-canvas"></canvas>
+
+  <script src="app.js"></script>
+</body>
+</html>
